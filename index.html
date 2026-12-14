@@ -843,8 +843,8 @@ async function callAI(messages) {
         }))
       ]
     };
+  }
   
-   }
 
   const res = await fetch(CONFIG.API_ENDPOINT, { method: "POST", headers, body: JSON.stringify(body) });
 
