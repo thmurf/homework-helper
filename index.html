@@ -846,6 +846,10 @@ async function callAI(messages) {
   }
 
 
+   }
+
+  const res = await fetch(CONFIG.API_ENDPOINT, { method: "POST", headers, body: JSON.stringify(body) });
+
   if (!res.ok) {
     let detail = "";
     try { detail = (await res.json())?.error?.message || ""; } catch (_) {}
