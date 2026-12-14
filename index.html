@@ -42,6 +42,7 @@
     padding: 20px;
     margin-bottom: 20px;
   }
+  .hidden { display: none !important; }
 
   /* Upload zone */
   .dropzone {
@@ -58,22 +59,30 @@
   .dropzone .icon { font-size: 2.4rem; }
   .dropzone strong { color: var(--primary); }
   .dropzone small { color: var(--muted); display: block; margin-top: 4px; }
-  #fileInput { display: none; }
+  input[type="file"] { display: none; }
 
   /* Previews */
   .preview-header { display: flex; justify-content: space-between; align-items: center; margin: 20px 0 10px; }
   .preview-header h2 { font-size: 1rem; margin: 0; }
   .link-btn { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 0.9rem; padding: 4px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }
+  .grid.small { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin-bottom: 10px; }
   .thumb { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #f3f4f6; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .thumb button {
-    position: absolute; top: 6px; right: 6px;
+  .thumb-btn {
+    position: absolute; top: 6px;
     width: 28px; height: 28px; border-radius: 50%;
     border: none; background: rgba(17, 24, 39, 0.75); color: #fff;
-    font-size: 16px; line-height: 1; cursor: pointer;
+    font-size: 15px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; padding: 0;
   }
-  .thumb button:hover { background: var(--danger); }
+  .thumb-btn.remove { right: 6px; font-size: 18px; }
+  .thumb-btn.remove:hover { background: var(--danger); }
+  .thumb-btn.crop { left: 6px; }
+  .thumb-btn.crop:hover { background: var(--primary); }
+  .grid.small .thumb-btn { width: 24px; height: 24px; top: 4px; font-size: 13px; }
+  .grid.small .thumb-btn.remove { right: 4px; }
+  .grid.small .thumb-btn.crop { left: 4px; }
 
   /* Buttons */
   .solve-btn {
@@ -85,13 +94,17 @@
   .solve-btn:hover:not(:disabled) { background: var(--primary-dark); }
   .solve-btn:active:not(:disabled) { transform: scale(0.99); }
   .solve-btn:disabled { background: #c7c9d9; cursor: not-allowed; }
+  .small-btn {
+    background: #eef2ff; color: var(--primary); border: none; border-radius: 8px;
+    padding: 8px 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  }
+  .small-btn:hover { background: #e0e7ff; }
 
   /* Messages */
   .error {
     background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;
     padding: 12px 14px; border-radius: 10px; margin-top: 14px; font-size: 0.95rem;
   }
-  .hidden { display: none !important; }
 
   /* Loading */
   .loading { text-align: center; padding: 32px 16px; color: var(--muted); }
@@ -103,13 +116,9 @@
   @keyframes spin { to { transform: rotate(360deg); } }
 
   /* Answer */
-  .answer-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .answer-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
   .answer-top h2 { margin: 0; font-size: 1.2rem; }
-  .small-btn {
-    background: #eef2ff; color: var(--primary); border: none; border-radius: 8px;
-    padding: 8px 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
-  }
-  .small-btn:hover { background: #e0e7ff; }
+  .answer-actions { display: flex; gap: 8px; }
   .answer-body h3 { margin: 22px 0 8px; font-size: 1.05rem; color: var(--primary); }
   .answer-body p { margin: 8px 0; }
   .answer-body ul, .answer-body ol { padding-left: 22px; margin: 8px 0; }
@@ -128,6 +137,67 @@
     display: inline-block; font-size: 0.75rem; background: #fef3c7; color: #92400e;
     padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle;
   }
+
+  /* Chat */
+  .chat-divider { border: none; border-top: 1px solid var(--border); margin: 24px 0 16px; }
+  .chat-title { margin: 0 0 4px; font-size: 1.05rem; }
+  .chat-sub { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; }
+  .chat-thread { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+  .bubble { max-width: 92%; padding: 10px 14px; border-radius: 16px; word-wrap: break-word; }
+  .bubble.user { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
+  .bubble.ai { align-self: flex-start; background: #f3f4f6; border-bottom-left-radius: 4px; }
+  .bubble.ai .answer-body h3 { margin-top: 12px; }
+  .bubble.ai p:first-child { margin-top: 0; }
+  .bubble.ai p:last-child { margin-bottom: 0; }
+  .bubble-imgs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .bubble-imgs img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 2px solid rgba(255,255,255,0.5); }
+  .typing { display: inline-flex; gap: 5px; padding: 14px 16px; }
+  .typing span { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; animation: bounce 1.2s infinite ease-in-out; }
+  .typing span:nth-child(2) { animation-delay: 0.15s; }
+  .typing span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce { 0%, 80%, 100% { transform: translateY(0); opacity: 0.5; } 40% { transform: translateY(-6px); opacity: 1; } }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .chip {
+    background: #fff; color: var(--primary); border: 1px solid #c7d2fe; border-radius: 999px;
+    padding: 6px 12px; font-size: 0.85rem; cursor: pointer;
+  }
+  .chip:hover { background: #eef2ff; }
+  .composer { display: flex; gap: 8px; align-items: flex-end; }
+  .composer textarea {
+    flex: 1; resize: none; border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; font: inherit; line-height: 1.4; max-height: 140px; min-height: 44px;
+  }
+  .composer textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
+  .icon-btn, .send-btn {
+    height: 44px; border: none; border-radius: 12px; cursor: pointer; font-size: 1.1rem; flex-shrink: 0;
+  }
+  .icon-btn { width: 44px; background: #eef2ff; }
+  .icon-btn:hover { background: #e0e7ff; }
+  .send-btn { padding: 0 18px; background: var(--primary); color: #fff; font-weight: 600; font-size: 0.95rem; }
+  .send-btn:hover:not(:disabled) { background: var(--primary-dark); }
+  .send-btn:disabled, .icon-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Crop modal */
+  .modal {
+    position: fixed; inset: 0; background: rgba(17, 24, 39, 0.75); z-index: 100;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-box {
+    background: #fff; border-radius: var(--radius); padding: 16px; max-width: 100%;
+    max-height: 100%; overflow: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+  }
+  .modal-box h3 { margin: 0 0 4px; }
+  .modal-box p { margin: 0 0 12px; color: var(--muted); font-size: 0.88rem; }
+  .crop-stage { display: flex; justify-content: center; background: #111827; border-radius: 10px; padding: 8px; }
+  #cropCanvas { max-width: 100%; touch-action: none; cursor: crosshair; display: block; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; justify-content: flex-end; }
+  .modal-actions .spacer { flex: 1; }
+  .modal-actions button { padding: 10px 14px; border-radius: 10px; border: none; font-weight: 600; cursor: pointer; font-size: 0.95rem; }
+  .btn-ghost { background: #f3f4f6; color: var(--text); }
+  .btn-ghost:hover { background: #e5e7eb; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+
   footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding-bottom: 24px; }
 </style>
 </head>
@@ -144,7 +214,7 @@
     <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload photos of your homework">
       <div class="icon">📷</div>
       <p><strong>Tap to upload</strong> or drag &amp; drop photos here</p>
-      <small>You can add multiple images (JPG, PNG, WEBP, HEIC)</small>
+      <small>You can add multiple images. Use ✂ on a photo to crop it.</small>
     </div>
     <input id="fileInput" type="file" accept="image/*" multiple />
 
@@ -168,17 +238,57 @@
     <div>Hang tight, I'm working through it step by step.</div>
   </section>
 
-  <!-- Answer -->
+  <!-- Answer + chat -->
   <section id="answerCard" class="card hidden">
     <div class="answer-top">
       <h2>✅ Here's your help <span id="modeBadge" class="mode-badge hidden">Mock Mode</span></h2>
-      <button id="copyBtn" class="small-btn" type="button">Copy</button>
+      <div class="answer-actions">
+        <button id="copyBtn" class="small-btn" type="button">Copy</button>
+        <button id="newProblemBtn" class="small-btn" type="button">New problem</button>
+      </div>
     </div>
     <div id="answerBody" class="answer-body"></div>
+
+    <hr class="chat-divider" />
+    <h3 class="chat-title">💬 Still confused? Ask me anything</h3>
+    <p class="chat-sub">Ask a follow-up question, or add another photo (like the next problem or a closer shot of a tricky part).</p>
+
+    <div id="chatThread" class="chat-thread" aria-live="polite"></div>
+    <div id="chatError" class="error hidden" role="alert"></div>
+
+    <div id="chips" class="chips">
+      <button class="chip" type="button">Explain it more simply</button>
+      <button class="chip" type="button">Why does that step work?</button>
+      <button class="chip" type="button">Give me a practice problem</button>
+    </div>
+
+    <div id="pendingGrid" class="grid small hidden"></div>
+    <div class="composer">
+      <button id="attachBtn" class="icon-btn" type="button" aria-label="Add a photo" title="Add a photo">📷</button>
+      <textarea id="chatInput" rows="1" placeholder="Type your question…"></textarea>
+      <button id="sendBtn" class="send-btn" type="button">Send</button>
+    </div>
+    <input id="chatFileInput" type="file" accept="image/*" multiple />
   </section>
 </main>
 
 <footer>Use this to learn the steps, not just copy the answer. You've got this! 💪</footer>
+
+<!-- Crop modal -->
+<div id="cropModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Crop photo">
+  <div class="modal-box">
+    <h3>✂ Crop photo</h3>
+    <p>Drag the corners or edges to focus on the problem. Drag inside the box to move it.</p>
+    <div class="crop-stage"><canvas id="cropCanvas"></canvas></div>
+    <div class="modal-actions">
+      <button id="cropRotate" class="btn-ghost" type="button">⟳ Rotate</button>
+      <button id="cropReset" class="btn-ghost" type="button">Full photo</button>
+      <span class="spacer"></span>
+      <button id="cropCancel" class="btn-ghost" type="button">Cancel</button>
+      <button id="cropApply" class="btn-primary" type="button">Apply</button>
+    </div>
+  </div>
+</div>
 
 <script>
 /* ==========================================================================
@@ -186,29 +296,29 @@
    ========================================================================== */
 const CONFIG = {
   // Set to false once you've added a real API key + endpoint below.
-  MOCK_MODE: true,
+  MOCK_MODE: false,
 
   // 🔑 INSERT YOUR API KEY HERE.
   // WARNING: Anything in front-end JavaScript is visible to anyone who opens
   // DevTools. For a real, public site, put the key on a small backend/proxy
   // (Cloudflare Worker, Vercel function, etc.) and point API_ENDPOINT at that
   // instead. Leave API_KEY empty when your proxy adds the key for you.
-  API_KEY: "YOUR_API_KEY_HERE",
+  API_KEY: ",
 
   // 🌐 INSERT YOUR ENDPOINT URL HERE.
   //   Anthropic Claude: "https://api.anthropic.com/v1/messages"
   //   OpenAI GPT-4o:    "https://api.openai.com/v1/chat/completions"
   //   Or your own proxy URL.
-  API_ENDPOINT: "https://api.anthropic.com/v1/messages",
+  API_ENDPOINT: "https://hwhelper.hemenhimas.workers.dev",
 
-  // Which provider format to use in solveHomework(): "anthropic" or "openai"
+  // Which provider format to use: "anthropic" or "openai"
   PROVIDER: "anthropic",
 
   // Model name. Examples: "claude-sonnet-5-5" (Anthropic) or "gpt-4o" (OpenAI).
   MODEL: "claude-sonnet-5-5",
 
   MAX_TOKENS: 2000,
-  MAX_IMAGES: 10,          // Limit per request
+  MAX_IMAGES: 10,            // Limit per upload batch / per follow-up message
   MAX_IMAGE_DIMENSION: 1600, // Images are shrunk to this size to keep uploads small
   MOCK_DELAY_MS: 2000
 };
@@ -223,13 +333,21 @@ Rules for every answer:
 4. TONE: Encouraging, patient, and clear, like a tutor who wants the student to understand, not just copy.
 5. FORMAT: Use **bold** for key terms and bullet points or numbered steps so it reads well on a phone screen. Keep paragraphs short.
 6. If there are several problems across the photos, label each one (Problem 1, Problem 2...) and use the format above for each. If something in a photo is unreadable, say so kindly and ask for a clearer picture.
-7. End with one short "Quick Check" tip or question so the student can test their own understanding.`;
+7. End your first answer with one short "Quick Check" tip or question so the student can test their own understanding.
+8. FOLLOW-UP QUESTIONS: When the student asks a follow-up, answer just that question in a short, friendly reply. Do NOT repeat the whole solution. If they say they're confused, try a different explanation or a new example instead of repeating yourself.
+9. NEW PHOTOS LATER IN THE CHAT: Treat them as part of the same tutoring session. If it's a new problem, use the format from rules 2 to 5 for it.`;
+
+// The message sent along with the very first set of photos.
+const FIRST_PROMPT =
+  "Here are photos of my homework. Please solve everything you can see and explain it the way my teacher would.";
 
 /* ==========================================================================
    2. STATE + DOM REFERENCES
    ========================================================================== */
-let images = []; // [{ id, name, dataUrl, base64, mediaType }]
-let lastAnswerText = "";
+const images = [];        // Main uploads:     [{ id, name, original, dataUrl, base64, mediaType }]
+const pendingImages = []; // Follow-up photos: same shape
+let conversation = [];    // [{ role: "user"|"assistant", text, images: [{base64, mediaType, dataUrl}] }]
+let busy = false;
 
 const $ = (id) => document.getElementById(id);
 const dropzone = $("dropzone");
@@ -243,12 +361,19 @@ const loading = $("loading");
 const answerCard = $("answerCard");
 const answerBody = $("answerBody");
 const modeBadge = $("modeBadge");
+const chatThread = $("chatThread");
+const chatError = $("chatError");
+const chatInput = $("chatInput");
+const sendBtn = $("sendBtn");
+const attachBtn = $("attachBtn");
+const chatFileInput = $("chatFileInput");
+const pendingGrid = $("pendingGrid");
 
 /* ==========================================================================
    3. IMAGE HANDLING
    ========================================================================== */
 
-// Read a File into an Image element, shrink it if it's huge, return JPEG data URL.
+// Read a File, shrink it if it's huge, return a JPEG data URL.
 function fileToCompressedDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -256,7 +381,7 @@ function fileToCompressedDataUrl(file) {
     reader.onload = () => {
       const original = reader.result;
       const img = new Image();
-      img.onerror = () => resolve(original); // Fallback: use the original as-is (e.g., HEIC on some browsers)
+      img.onerror = () => resolve(original); // Fallback: use the original as-is
       img.onload = () => {
         const max = CONFIG.MAX_IMAGE_DIMENSION;
         let { width, height } = img;
@@ -278,97 +403,310 @@ function fileToCompressedDataUrl(file) {
   });
 }
 
-// Split "data:image/jpeg;base64,AAAA..." into its parts.
+// "data:image/jpeg;base64,AAAA..." → { mediaType, base64 }
 function parseDataUrl(dataUrl) {
   const match = /^data:(.+?);base64,(.*)$/.exec(dataUrl);
   return match ? { mediaType: match[1], base64: match[2] } : { mediaType: "image/jpeg", base64: "" };
 }
 
-async function addFiles(fileList) {
-  hideError();
-  const files = Array.from(fileList).filter((f) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name));
-  const rejected = fileList.length - files.length;
+const isImageFile = (f) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name);
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
 
-  if (files.length === 0) {
-    showError("Please choose image files (photos of your homework).");
-    return;
-  }
+// Turn a FileList into image items. Used by BOTH the main uploader and the chat attach button.
+async function filesToItems(fileList, currentCount) {
+  const all = Array.from(fileList);
+  const files = all.filter(isImageFile);
+  const notes = [];
 
-  const room = CONFIG.MAX_IMAGES - images.length;
-  if (room <= 0) {
-    showError(`You can upload up to ${CONFIG.MAX_IMAGES} photos at a time.`);
-    return;
-  }
-  const toAdd = files.slice(0, room);
+  if (files.length === 0) return { items: [], notes: ["Please choose image files (photos of your homework)."] };
 
-  try {
-    for (const file of toAdd) {
+  const room = Math.max(0, CONFIG.MAX_IMAGES - currentCount);
+  if (room === 0) return { items: [], notes: [`You can add up to ${CONFIG.MAX_IMAGES} photos at a time.`] };
+
+  const items = [];
+  for (const file of files.slice(0, room)) {
+    try {
       const dataUrl = await fileToCompressedDataUrl(file);
       const { mediaType, base64 } = parseDataUrl(dataUrl);
-      images.push({
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-        name: file.name,
-        dataUrl,
-        base64,
-        mediaType
-      });
+      // "original" is kept so the crop tool can always start from the full photo.
+      items.push({ id: newId(), name: file.name, original: dataUrl, dataUrl, base64, mediaType });
+    } catch (err) {
+      notes.push(err.message || "Something went wrong reading that file.");
     }
-  } catch (err) {
-    showError(err.message || "Something went wrong reading that file.");
   }
-
-  const notes = [];
   if (files.length > room) notes.push(`Only the first ${CONFIG.MAX_IMAGES} photos were kept.`);
-  if (rejected > 0) notes.push(`${rejected} non-image file(s) were skipped.`);
-  if (notes.length) showError(notes.join(" "));
+  if (all.length > files.length) notes.push(`${all.length - files.length} non-image file(s) were skipped.`);
+  return { items, notes };
+}
 
+async function addFiles(fileList) {
+  hideError();
+  const { items, notes } = await filesToItems(fileList, images.length);
+  images.push(...items);
+  if (notes.length) showError(notes.join(" "));
   render();
 }
 
-function removeImage(id) {
-  images = images.filter((img) => img.id !== id);
-  render();
+async function addPendingFiles(fileList) {
+  hideChatError();
+  const { items, notes } = await filesToItems(fileList, pendingImages.length);
+  pendingImages.push(...items);
+  if (notes.length) showChatError(notes.join(" "));
+  renderPending();
 }
 
 /* ==========================================================================
    4. UI RENDERING
    ========================================================================== */
-function render() {
-  previewGrid.innerHTML = "";
-  images.forEach((img, i) => {
+
+// Draws thumbnails (with ✂ crop and × remove buttons) into any container.
+function renderThumbs(container, list, onChange) {
+  container.innerHTML = "";
+  list.forEach((item, i) => {
     const div = document.createElement("div");
     div.className = "thumb";
 
     const el = document.createElement("img");
-    el.src = img.dataUrl;
-    el.alt = `Homework photo ${i + 1}`;
+    el.src = item.dataUrl;
+    el.alt = `Photo ${i + 1}`;
 
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.setAttribute("aria-label", `Remove photo ${i + 1}`);
-    btn.textContent = "×";
-    btn.addEventListener("click", () => removeImage(img.id));
+    const cropBtn = document.createElement("button");
+    cropBtn.type = "button";
+    cropBtn.className = "thumb-btn crop";
+    cropBtn.setAttribute("aria-label", `Crop photo ${i + 1}`);
+    cropBtn.title = "Crop";
+    cropBtn.textContent = "✂";
+    cropBtn.addEventListener("click", () => openCrop(item, onChange));
 
-    div.append(el, btn);
-    previewGrid.appendChild(div);
+    const rmBtn = document.createElement("button");
+    rmBtn.type = "button";
+    rmBtn.className = "thumb-btn remove";
+    rmBtn.setAttribute("aria-label", `Remove photo ${i + 1}`);
+    rmBtn.title = "Remove";
+    rmBtn.textContent = "×";
+    rmBtn.addEventListener("click", () => {
+      const idx = list.indexOf(item);
+      if (idx > -1) list.splice(idx, 1);
+      onChange();
+    });
+
+    div.append(el, cropBtn, rmBtn);
+    container.appendChild(div);
   });
+}
 
+function render() {
+  renderThumbs(previewGrid, images, render);
   imageCount.textContent = images.length;
   previewSection.classList.toggle("hidden", images.length === 0);
-  solveBtn.disabled = images.length === 0; // Error handling: no images → no solving
+  solveBtn.disabled = images.length === 0 || busy; // No images → can't solve
 }
 
-function showError(msg) {
-  errorBox.textContent = msg;
-  errorBox.classList.remove("hidden");
+function renderPending() {
+  renderThumbs(pendingGrid, pendingImages, renderPending);
+  pendingGrid.classList.toggle("hidden", pendingImages.length === 0);
 }
-function hideError() {
-  errorBox.classList.add("hidden");
-  errorBox.textContent = "";
-}
+
+function showError(msg) { errorBox.textContent = msg; errorBox.classList.remove("hidden"); }
+function hideError() { errorBox.classList.add("hidden"); errorBox.textContent = ""; }
+function showChatError(msg) { chatError.textContent = msg; chatError.classList.remove("hidden"); }
+function hideChatError() { chatError.classList.add("hidden"); chatError.textContent = ""; }
 
 /* ==========================================================================
-   5. SAFE MINI-MARKDOWN RENDERER
+   5. CROP TOOL
+   A canvas cropper with draggable corners/edges. Works with mouse and touch.
+   Always starts from the ORIGINAL photo, so you can re-crop or undo later.
+   ========================================================================== */
+const cropModal = $("cropModal");
+const cropCanvas = $("cropCanvas");
+const crop = { item: null, onDone: null, img: null, rot: 0, src: null, scale: 1, rect: null, drag: null };
+const MIN_CROP = 30;     // smallest allowed crop box (px on screen)
+const HANDLE_HIT = 24;   // how close a touch/click must be to grab a handle
+
+function openCrop(item, onDone) {
+  const img = new Image();
+  img.onload = () => {
+    crop.item = item;
+    crop.onDone = onDone;
+    crop.img = img;
+    crop.rot = 0;
+    buildCropSource();
+    cropModal.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    layoutCrop(0.06); // start with a small inset so the handles are easy to see
+  };
+  img.onerror = () => {
+    const msg = "Couldn't open that photo for cropping.";
+    answerCard.classList.contains("hidden") ? showError(msg) : showChatError(msg);
+  };
+  img.src = item.original;
+}
+
+function closeCrop() {
+  cropModal.classList.add("hidden");
+  document.body.style.overflow = "";
+  crop.item = crop.onDone = crop.img = crop.src = crop.drag = null;
+}
+
+// Apply rotation to a full-size source canvas
+function buildCropSource() {
+  const w = crop.img.naturalWidth, h = crop.img.naturalHeight;
+  const swap = crop.rot % 2 === 1;
+  const c = document.createElement("canvas");
+  c.width = swap ? h : w;
+  c.height = swap ? w : h;
+  const ctx = c.getContext("2d");
+  ctx.translate(c.width / 2, c.height / 2);
+  ctx.rotate((crop.rot * Math.PI) / 2);
+  ctx.drawImage(crop.img, -w / 2, -h / 2);
+  crop.src = c;
+}
+
+function layoutCrop(inset) {
+  const maxW = Math.min(window.innerWidth - 80, 640);
+  const maxH = Math.max(200, window.innerHeight * 0.55);
+  crop.scale = Math.min(maxW / crop.src.width, maxH / crop.src.height);
+  cropCanvas.width = Math.round(crop.src.width * crop.scale);
+  cropCanvas.height = Math.round(crop.src.height * crop.scale);
+  const W = cropCanvas.width, H = cropCanvas.height;
+  crop.rect = { x: W * inset, y: H * inset, w: W * (1 - 2 * inset), h: H * (1 - 2 * inset) };
+  drawCrop();
+}
+
+function handlePoints() {
+  const { x, y, w, h } = crop.rect;
+  return [
+    { name: "nw", x: x, y: y }, { name: "n", x: x + w / 2, y: y }, { name: "ne", x: x + w, y: y },
+    { name: "e", x: x + w, y: y + h / 2 }, { name: "se", x: x + w, y: y + h },
+    { name: "s", x: x + w / 2, y: y + h }, { name: "sw", x: x, y: y + h }, { name: "w", x: x, y: y + h / 2 }
+  ];
+}
+
+function drawCrop() {
+  const ctx = cropCanvas.getContext("2d");
+  const W = cropCanvas.width, H = cropCanvas.height;
+  const { x, y, w, h } = crop.rect;
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(crop.src, 0, 0, W, H);
+
+  // Dim everything outside the crop box
+  ctx.fillStyle = "rgba(0,0,0,0.55)";
+  ctx.fillRect(0, 0, W, y);
+  ctx.fillRect(0, y + h, W, H - y - h);
+  ctx.fillRect(0, y, x, h);
+  ctx.fillRect(x + w, y, W - x - w, h);
+
+  // Rule-of-thirds guides
+  ctx.strokeStyle = "rgba(255,255,255,0.35)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 1; i < 3; i++) {
+    ctx.moveTo(x + (w * i) / 3, y); ctx.lineTo(x + (w * i) / 3, y + h);
+    ctx.moveTo(x, y + (h * i) / 3); ctx.lineTo(x + w, y + (h * i) / 3);
+  }
+  ctx.stroke();
+
+  // Border + handles
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x, y, w, h);
+  handlePoints().forEach((p) => {
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(p.x - 6, p.y - 6, 12, 12);
+    ctx.strokeStyle = "#4f46e5";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(p.x - 6, p.y - 6, 12, 12);
+  });
+}
+
+function canvasPoint(e) {
+  const r = cropCanvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - r.left) * (cropCanvas.width / r.width),
+    y: (e.clientY - r.top) * (cropCanvas.height / r.height)
+  };
+}
+
+function hitTest(p) {
+  let best = null, bestDist = HANDLE_HIT;
+  handlePoints().forEach((h) => {
+    const d = Math.hypot(h.x - p.x, h.y - p.y);
+    if (d < bestDist) { best = h.name; bestDist = d; }
+  });
+  if (best) return best;
+  const { x, y, w, h } = crop.rect;
+  if (p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h) return "move";
+  return null;
+}
+
+const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+
+cropCanvas.addEventListener("pointerdown", (e) => {
+  if (!crop.rect) return;
+  const p = canvasPoint(e);
+  const mode = hitTest(p);
+  if (!mode) return;
+  crop.drag = { mode, start: p, rect: { ...crop.rect } };
+  cropCanvas.setPointerCapture(e.pointerId);
+  e.preventDefault();
+});
+
+cropCanvas.addEventListener("pointermove", (e) => {
+  if (!crop.drag) return;
+  const p = canvasPoint(e);
+  const dx = p.x - crop.drag.start.x, dy = p.y - crop.drag.start.y;
+  const s = crop.drag.rect;
+  const W = cropCanvas.width, H = cropCanvas.height;
+
+  if (crop.drag.mode === "move") {
+    crop.rect = { x: clamp(s.x + dx, 0, W - s.w), y: clamp(s.y + dy, 0, H - s.h), w: s.w, h: s.h };
+  } else {
+    let l = s.x, r = s.x + s.w, t = s.y, b = s.y + s.h;
+    const m = crop.drag.mode;
+    if (m.includes("w")) l = clamp(s.x + dx, 0, r - MIN_CROP);
+    if (m.includes("e")) r = clamp(s.x + s.w + dx, l + MIN_CROP, W);
+    if (m.includes("n")) t = clamp(s.y + dy, 0, b - MIN_CROP);
+    if (m.includes("s")) b = clamp(s.y + s.h + dy, t + MIN_CROP, H);
+    crop.rect = { x: l, y: t, w: r - l, h: b - t };
+  }
+  drawCrop();
+});
+
+["pointerup", "pointercancel"].forEach((evt) =>
+  cropCanvas.addEventListener(evt, () => { crop.drag = null; })
+);
+
+$("cropRotate").addEventListener("click", () => {
+  crop.rot = (crop.rot + 1) % 4;
+  buildCropSource();
+  layoutCrop(0.06);
+});
+$("cropReset").addEventListener("click", () => layoutCrop(0)); // full photo, no crop
+$("cropCancel").addEventListener("click", closeCrop);
+cropModal.addEventListener("pointerdown", (e) => { if (e.target === cropModal) closeCrop(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !cropModal.classList.contains("hidden")) closeCrop();
+});
+
+$("cropApply").addEventListener("click", () => {
+  const f = 1 / crop.scale;
+  const { x, y, w, h } = crop.rect;
+  const sx = Math.round(x * f), sy = Math.round(y * f);
+  const sw = Math.max(1, Math.round(w * f)), sh = Math.max(1, Math.round(h * f));
+  const out = document.createElement("canvas");
+  out.width = sw;
+  out.height = sh;
+  out.getContext("2d").drawImage(crop.src, sx, sy, sw, sh, 0, 0, sw, sh);
+  const dataUrl = out.toDataURL("image/jpeg", 0.9);
+  const { mediaType, base64 } = parseDataUrl(dataUrl);
+  Object.assign(crop.item, { dataUrl, mediaType, base64 });
+  const done = crop.onDone;
+  closeCrop();
+  if (done) done();
+});
+
+/* ==========================================================================
+   6. SAFE MINI-MARKDOWN RENDERER
    Escapes HTML first, then supports: ## headings, **bold**, `code`,
    bullets (-, *), numbered lists, and the "Final Answer" highlight box.
    ========================================================================== */
@@ -384,8 +722,8 @@ function inline(s) {
 function markdownToHtml(md) {
   const lines = md.split("\n");
   let html = "";
-  let listType = null;       // "ul" | "ol" | null
-  let inFinal = false;       // inside the Final Answer section
+  let listType = null;
+  let inFinal = false;
 
   const closeList = () => { if (listType) { html += `</${listType}>`; listType = null; } };
   const closeFinal = () => { if (inFinal) { closeList(); html += "</div>"; inFinal = false; } };
@@ -422,28 +760,35 @@ function markdownToHtml(md) {
 }
 
 /* ==========================================================================
-   6. THE "AI BRAIN": solveHomework()
+   7. THE "AI BRAIN"
    ==========================================================================
-   Input:  array of Base64 image objects: [{ base64, mediaType }, ...]
-   Output: Promise<string> (markdown text written like a 10th-grade teacher)
+   callAI(messages)  → Promise<string>   (handles first answer AND follow-ups)
+     messages = [{ role: "user"|"assistant", text, images: [{ base64, mediaType }] }, ...]
+
+   solveHomework(imageBase64Array) → Promise<string>
+     The first "Solve All" call. It's a thin wrapper around callAI().
 
    To go live:
      1. Set CONFIG.MOCK_MODE = false
      2. Paste your key into CONFIG.API_KEY and endpoint into CONFIG.API_ENDPOINT
      3. Pick CONFIG.PROVIDER ("anthropic" or "openai") and CONFIG.MODEL
    The rest of the app doesn't need to change.
+
+   Note: the full conversation (including earlier photos) is re-sent on every
+   follow-up so the AI remembers the context. That's how chat APIs work, but
+   it means long chats with many photos cost more.
    ========================================================================== */
 async function solveHomework(imageBase64Array) {
-  if (CONFIG.MOCK_MODE) {
-    return mockSolve(imageBase64Array);
-  }
+  return callAI([{ role: "user", text: FIRST_PROMPT, images: imageBase64Array }]);
+}
 
+async function callAI(messages) {
+  if (CONFIG.MOCK_MODE) {
+    return mockRespond(messages);
+  }
   if (!CONFIG.API_ENDPOINT) {
     throw new Error("No API endpoint set. Add one in the CONFIG section at the top of the script.");
   }
-
-  const userText =
-    "Here are photos of my homework. Please solve everything you can see and explain it the way my teacher would.";
 
   let headers, body;
 
@@ -460,16 +805,18 @@ async function solveHomework(imageBase64Array) {
       model: CONFIG.MODEL,
       max_tokens: CONFIG.MAX_TOKENS,
       system: SYSTEM_PROMPT,
-      messages: [{
-        role: "user",
-        content: [
-          ...imageBase64Array.map((img) => ({
-            type: "image",
-            source: { type: "base64", media_type: img.mediaType, data: img.base64 }
-          })),
-          { type: "text", text: userText }
-        ]
-      }]
+      messages: messages.map((m) => ({
+        role: m.role,
+        content: m.role === "assistant"
+          ? m.text
+          : [
+              ...(m.images || []).map((img) => ({
+                type: "image",
+                source: { type: "base64", media_type: img.mediaType, data: img.base64 }
+              })),
+              { type: "text", text: m.text }
+            ]
+      }))
     };
   } else {
     // ---- OpenAI (Chat Completions with vision) ----
@@ -482,25 +829,23 @@ async function solveHomework(imageBase64Array) {
       max_tokens: CONFIG.MAX_TOKENS,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
-        {
-          role: "user",
-          content: [
-            { type: "text", text: userText },
-            ...imageBase64Array.map((img) => ({
-              type: "image_url",
-              image_url: { url: `data:${img.mediaType};base64,${img.base64}` }
-            }))
-          ]
-        }
+        ...messages.map((m) => ({
+          role: m.role,
+          content: m.role === "assistant"
+            ? m.text
+            : [
+                { type: "text", text: m.text },
+                ...(m.images || []).map((img) => ({
+                  type: "image_url",
+                  image_url: { url: `data:${img.mediaType};base64,${img.base64}` }
+                }))
+              ]
+        }))
       ]
     };
   }
 
-  const res = await fetch(CONFIG.API_ENDPOINT, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(body)
-  });
+  const res = await fetch(CONFIG.API_ENDPOINT, { method: "POST", headers, body: JSON.stringify(body) });
 
   if (!res.ok) {
     let detail = "";
@@ -509,22 +854,25 @@ async function solveHomework(imageBase64Array) {
   }
 
   const data = await res.json();
-
-  // Parse the response for each provider
+  let text;
   if (CONFIG.PROVIDER === "anthropic") {
-    const text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n");
-    if (!text) throw new Error("The AI sent back an empty answer. Please try again.");
-    return text;
+    text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n");
+  } else {
+    text = data.choices?.[0]?.message?.content;
   }
-  const text = data.choices?.[0]?.message?.content;
   if (!text) throw new Error("The AI sent back an empty answer. Please try again.");
   return text;
 }
 
 /* --------------------------------------------------------------------------
-   MOCK MODE: 2-second fake delay + realistic 10th-grade style answer.
+   MOCK MODE: fake delays + realistic 10th-grade style answers.
    -------------------------------------------------------------------------- */
-function mockSolve(imageBase64Array) {
+function mockRespond(messages) {
+  if (messages.length === 1) return mockSolve(messages[0].images || []);
+  return mockFollowUp(messages);
+}
+
+function mockSolve(imageArray) {
   return new Promise((resolve) => {
     setTimeout(() => {
       resolve(`## Final Answer
@@ -547,24 +895,69 @@ Imagine you throw a basketball toward the hoop. The ball's path is a curve calle
 ## Quick Check
 Try this one on your own: **x² − 7x + 12 = 0**. What two numbers multiply to 12 and add to −7? You've got this! 💪
 
-*(Mock Mode: this is a sample answer for testing. You uploaded ${imageBase64Array.length} photo(s).)*`);
+*(Mock Mode: this is a sample answer for testing. You uploaded ${imageArray.length} photo(s).)*`);
     }, CONFIG.MOCK_DELAY_MS);
   });
 }
 
+function mockFollowUp(messages) {
+  const last = messages[messages.length - 1];
+  const q = (last.text || "").toLowerCase();
+  const photoCount = (last.images || []).length;
+  let reply;
+
+  if (photoCount > 0) {
+    reply = `Thanks for the extra photo${photoCount > 1 ? "s" : ""}! 📸 I got ${photoCount} new image${photoCount > 1 ? "s" : ""}.\n\n` +
+      `In **Mock Mode** I can't actually read it, but once you connect a real AI, here's what would happen:\n` +
+      `- I'd look at the new problem (or the closer shot of the tricky part)\n` +
+      `- I'd give you the **final answer first**\n` +
+      `- Then we'd walk through it step by step, just like before\n\n` +
+      `*(Mock Mode reply)*`;
+  } else if (/practice|similar|another|example|try/.test(q)) {
+    reply = `Great idea. Practice is how this really sticks! 💪\n\n` +
+      `**Your turn:** solve **x² − 7x + 12 = 0**\n` +
+      `- **Hint 1:** Find two numbers that multiply to **12**\n` +
+      `- **Hint 2:** The same two numbers need to add to **−7**\n\n` +
+      `Try it, then tell me what you got and I'll check it with you.\n\n*(Mock Mode reply)*`;
+  } else if (/simpl|easier|shorter|eli5|dumb/.test(q)) {
+    reply = `No problem, here's the short version:\n\n` +
+      `- We want the **x values that make the whole thing equal 0**\n` +
+      `- We split x² − 5x + 6 into two smaller pieces: **(x − 2)(x − 3)**\n` +
+      `- If two numbers multiply to 0, one of them *has* to be 0, so **x = 2** or **x = 3**\n\n` +
+      `Think of it like a two-lock door. If either lock is open (equals zero), the whole door opens. 🔓\n\n*(Mock Mode reply)*`;
+  } else if (/why|how come|explain|confus|don'?t (get|understand)|lost|work/.test(q)) {
+    reply = `Good question. Let's prove it works by going **backwards**.\n\n` +
+      `Multiply (x − 2)(x − 3) out:\n` +
+      `1. x · x = **x²**\n` +
+      `2. x · (−3) = **−3x**\n` +
+      `3. (−2) · x = **−2x**\n` +
+      `4. (−2) · (−3) = **+6**\n\n` +
+      `Add the middle parts: −3x + −2x = **−5x**. So you get **x² − 5x + 6**, exactly where we started!\n\n` +
+      `That's why we look for numbers that **multiply to 6** (the end) and **add to −5** (the middle). Does that make more sense?\n\n*(Mock Mode reply)*`;
+  } else {
+    reply = `Happy to help with that! 😊\n\n` +
+      `This is **Mock Mode**, so I'm giving a sample reply. With a real AI connected, I'd answer your exact question: "${(last.text || "").slice(0, 80)}${(last.text || "").length > 80 ? "…" : ""}"\n\n` +
+      `Feel free to ask me to **explain it more simply**, show **why a step works**, or give you a **practice problem**.\n\n*(Mock Mode reply)*`;
+  }
+
+  return new Promise((resolve) => setTimeout(() => resolve(reply), 1200));
+}
+
 /* ==========================================================================
-   7. EVENT HANDLERS
+   8. SOLVE FLOW
    ========================================================================== */
 async function handleSolve() {
   hideError();
+  hideChatError();
   if (images.length === 0) {
     showError("Please add at least one photo first.");
     return;
   }
 
-  // Prepare the data structure for API transmission
-  const payload = images.map(({ base64, mediaType }) => ({ base64, mediaType }));
+  // Snapshot of the data structure sent to the API (later crops won't change history)
+  const payload = images.map(({ base64, mediaType, dataUrl }) => ({ base64, mediaType, dataUrl }));
 
+  busy = true;
   solveBtn.disabled = true;
   solveBtn.textContent = "Solving…";
   answerCard.classList.add("hidden");
@@ -573,7 +966,18 @@ async function handleSolve() {
 
   try {
     const answer = await solveHomework(payload);
-    lastAnswerText = answer;
+
+    // Start a fresh conversation
+    conversation = [
+      { role: "user", text: FIRST_PROMPT, images: payload },
+      { role: "assistant", text: answer, images: [] }
+    ];
+    chatThread.innerHTML = "";
+    pendingImages.length = 0;
+    renderPending();
+    chatInput.value = "";
+    autoGrow();
+
     answerBody.innerHTML = markdownToHtml(answer);
     modeBadge.classList.toggle("hidden", !CONFIG.MOCK_MODE);
     answerCard.classList.remove("hidden");
@@ -582,13 +986,135 @@ async function handleSolve() {
     console.error(err);
     showError(err.message || "Something went wrong. Please try again.");
   } finally {
+    busy = false;
     loading.classList.add("hidden");
     solveBtn.textContent = "Solve All";
-    solveBtn.disabled = images.length === 0;
+    render();
   }
 }
 
-// Click / keyboard to open the file picker
+/* ==========================================================================
+   9. CHAT FLOW (follow-up questions + extra photos)
+   ========================================================================== */
+function addBubble(role, text, imgs) {
+  const div = document.createElement("div");
+  div.className = `bubble ${role}`;
+
+  if (role === "user") {
+    if (imgs && imgs.length) {
+      const wrap = document.createElement("div");
+      wrap.className = "bubble-imgs";
+      imgs.forEach((im) => {
+        const el = document.createElement("img");
+        el.src = im.dataUrl;
+        el.alt = "Attached photo";
+        wrap.appendChild(el);
+      });
+      div.appendChild(wrap);
+    }
+    if (text) div.appendChild(document.createTextNode(text));
+  } else {
+    const body = document.createElement("div");
+    body.className = "answer-body";
+    body.innerHTML = markdownToHtml(text);
+    div.appendChild(body);
+  }
+
+  chatThread.appendChild(div);
+  div.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  return div;
+}
+
+function addTyping() {
+  const div = document.createElement("div");
+  div.className = "bubble ai typing";
+  div.innerHTML = "<span></span><span></span><span></span>";
+  div.setAttribute("aria-label", "Tutor is typing");
+  chatThread.appendChild(div);
+  div.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  return div;
+}
+
+function setChatBusy(state) {
+  busy = state;
+  sendBtn.disabled = state;
+  attachBtn.disabled = state;
+  chatInput.disabled = state;
+  sendBtn.textContent = state ? "…" : "Send";
+}
+
+async function sendFollowUp(rawText) {
+  if (busy) return;
+  const text = (rawText || "").trim();
+  if (!text && pendingImages.length === 0) {
+    showChatError("Type a question or add a photo first.");
+    return;
+  }
+  hideChatError();
+  setChatBusy(true);
+
+  const taken = pendingImages.splice(0); // remove from the pending list
+  renderPending();
+  const snapshot = taken.map(({ base64, mediaType, dataUrl }) => ({ base64, mediaType, dataUrl }));
+  const messageText = text || "Please take a look at this photo.";
+
+  conversation.push({ role: "user", text: messageText, images: snapshot });
+  const userBubble = addBubble("user", text, snapshot);
+  chatInput.value = "";
+  autoGrow();
+  const typing = addTyping();
+
+  try {
+    const reply = await callAI(conversation);
+    conversation.push({ role: "assistant", text: reply, images: [] });
+    typing.remove();
+    addBubble("ai", reply);
+  } catch (err) {
+    console.error(err);
+    // Undo the failed message so the student can just press Send again
+    conversation.pop();
+    typing.remove();
+    userBubble.remove();
+    chatInput.value = text;
+    pendingImages.push(...taken);
+    renderPending();
+    autoGrow();
+    showChatError(err.message || "Something went wrong. Please try again.");
+  } finally {
+    setChatBusy(false);
+    chatInput.focus({ preventScroll: true });
+  }
+}
+
+function autoGrow() {
+  chatInput.style.height = "auto";
+  chatInput.style.height = Math.min(chatInput.scrollHeight, 140) + "px";
+}
+
+function transcript() {
+  return conversation
+    .slice(1) // skip the automatic first prompt
+    .map((m, i) => (i === 0 ? m.text : `${m.role === "user" ? "You" : "Tutor"}: ${m.text}`))
+    .join("\n\n---\n\n");
+}
+
+function startOver() {
+  images.length = 0;
+  pendingImages.length = 0;
+  conversation = [];
+  chatThread.innerHTML = "";
+  answerCard.classList.add("hidden");
+  hideError();
+  hideChatError();
+  render();
+  renderPending();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ==========================================================================
+   10. EVENT HANDLERS
+   ========================================================================== */
+// Main upload: click / keyboard / drag & drop
 dropzone.addEventListener("click", () => fileInput.click());
 dropzone.addEventListener("keydown", (e) => {
   if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
@@ -597,8 +1123,6 @@ fileInput.addEventListener("change", (e) => {
   if (e.target.files.length) addFiles(e.target.files);
   fileInput.value = ""; // allow re-selecting the same file
 });
-
-// Drag & drop
 ["dragenter", "dragover"].forEach((evt) =>
   dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add("dragover"); })
 );
@@ -609,21 +1133,45 @@ dropzone.addEventListener("drop", (e) => {
   if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files);
 });
 
-$("clearAll").addEventListener("click", () => { images = []; hideError(); render(); });
+$("clearAll").addEventListener("click", () => { images.length = 0; hideError(); render(); });
 solveBtn.addEventListener("click", handleSolve);
 
+// Chat
+attachBtn.addEventListener("click", () => chatFileInput.click());
+chatFileInput.addEventListener("change", (e) => {
+  if (e.target.files.length) addPendingFiles(e.target.files);
+  chatFileInput.value = "";
+});
+sendBtn.addEventListener("click", () => sendFollowUp(chatInput.value));
+chatInput.addEventListener("input", autoGrow);
+chatInput.addEventListener("keydown", (e) => {
+  // On desktop: Enter sends, Shift+Enter makes a new line. On phones, Enter is a new line.
+  const isDesktop = window.matchMedia("(pointer: fine)").matches;
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing && isDesktop) {
+    e.preventDefault();
+    sendFollowUp(chatInput.value);
+  }
+});
+document.querySelectorAll("#chips .chip").forEach((chip) =>
+  chip.addEventListener("click", () => sendFollowUp(chip.textContent))
+);
+
+// Answer card actions
 $("copyBtn").addEventListener("click", async () => {
+  const full = transcript();
   try {
-    await navigator.clipboard.writeText(lastAnswerText);
+    await navigator.clipboard.writeText(full);
     $("copyBtn").textContent = "Copied!";
   } catch (_) {
     $("copyBtn").textContent = "Couldn't copy";
   }
   setTimeout(() => ($("copyBtn").textContent = "Copy"), 1500);
 });
+$("newProblemBtn").addEventListener("click", startOver);
 
 // Initial paint
 render();
+renderPending();
 </script>
 </body>
 </html>
